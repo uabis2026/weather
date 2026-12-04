@@ -200,6 +200,7 @@ st.dataframe(window_df, use_container_width=True)
 # ------------------------------------------------------------------
 if st.button("Predict Rain for Tomorrow", type="primary"):
     prob = float(model.predict(sample[np.newaxis, ...], verbose=0)[0][0])
+    st.caption(f"Exact raw probability: `{prob:.6f}` | D+1 weather_code_max (scaled): `{sample[3, FEATURE_COLS.index('weather_code_max')]:.2f}`")
     will_rain = prob >= THRESHOLD
 
     st.metric(label="Predicted Rain Probability", value=f"{prob:.1%}")
