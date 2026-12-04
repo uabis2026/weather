@@ -50,9 +50,8 @@ FEATURE_COLUMNS = [
     "doy_sin", "doy_cos",
 ]
 
-# ------------------------------------------------------------------
-# 2. Load Saved Model & Scaler
-# ------------------------------------------------------------------
+
+# Load Saved Model & Scaler
 @st.cache_resource
 def load_assets():
     model = tf.keras.models.load_model("cnn_model.keras")
@@ -65,9 +64,8 @@ except Exception as e:
     st.error(f"Could not load model/scaler files (`cnn_model.keras`, `scaler.joblib`): {e}")
     st.stop()
 
-# ------------------------------------------------------------------
-# 3. Live Open-Meteo Fetch & 42-Feature Engineering (from Notebook)
-# ------------------------------------------------------------------
+# Live Open-Meteo Fetch & 42-Feature Engineering (from Notebook)
+
 def build_daily_features(hourly_df: pd.DataFrame) -> pd.DataFrame:
     """Aggregate 24 hourly rows per GMT day into the exact 42 daily features."""
     hourly = hourly_df[["time"] + ORIGINAL_HOURLY_COLS].copy()
@@ -80,7 +78,7 @@ def build_daily_features(hourly_df: pd.DataFrame) -> pd.DataFrame:
     for column in ORIGINAL_HOURLY_COLS:
         hourly[column] = pd.to_numeric(hourly[column], errors="coerce").astype("float64")
 
-    # Keep only complete 24-hour GMT days
+    #24-hour GMT days
     counts = hourly.groupby("date").size()
     complete_dates = counts[counts == 24].index
     hourly = hourly[hourly["date"].isin(complete_dates)].copy()
@@ -159,9 +157,9 @@ def fetch_live_window():
     window_dates = [str(d.date()) for d in expected_dates]
     return scaled_seq, raw_seq, window_dates[-1], window_dates
 
-# ------------------------------------------------------------------
-# 4. Fetch Live Forecast Window
-# ------------------------------------------------------------------
+
+# Fetch Live Forecast Window
+
 try:
     sample, raw_sample, selected_date, window_dates = fetch_live_window()
     st.caption(f"Fetched 4-day GMT window: `{window_dates[0]}` → `{window_dates[3]}` (Target: **{selected_date}**)")
@@ -169,7 +167,7 @@ except Exception as e:
     st.error(f"Failed to fetch live Open-Meteo forecast: {e}")
     st.stop()
 
-# Show a summary of the 4-day input window [D-2, D-1, D, D+1]
+# summary of 4-day input window [D-2, D-1, D, D+1]
 preview_cols = ["temperature_2m_h12", "wind_max", "cloud_cover_h12", "pressure_msl_h12", "precip_sum"]
 preview_indices = [FEATURE_COLUMNS.index(c) for c in preview_cols]
 
@@ -181,9 +179,9 @@ window_df = pd.DataFrame(
 st.subheader("Raw Input Summary (GMT)")
 st.dataframe(window_df, use_container_width=True)
 
-# ------------------------------------------------------------------
+
 # 5. Run Prediction
-# ------------------------------------------------------------------
+
 if st.button("Predict Rain for Tomorrow", type="primary"):
     prob = float(model.predict(sample[np.newaxis, ...], verbose=0)[0][0])
     st.caption(f"Exact raw probability: `{prob:.6f}`")
