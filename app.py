@@ -183,13 +183,16 @@ except Exception as e:
     st.error(f"Failed to fetch live Open-Meteo forecast: {e}")
     st.stop()
 
-# Show a summary of the 4-day input window [D-2, D-1, D, D+1]
+# Show a summary of the 4-day input window [D-2, D-1, D, D+1] across 4 weather elements
+preview_cols = ["temp_12", "wind_max", "cloud_12", "press_12"]
+preview_indices = [FEATURE_COLS.index(c) for c in preview_cols]
+
 window_df = pd.DataFrame(
-    sample[:, :5],
+    sample[:, preview_indices],
     index=["Day - 2", "Day - 1", "Today (D)", "Tomorrow (D+1)"],
-    columns=["Pressure (00h)", "Pressure (06h)", "Pressure (12h)", "Pressure (18h)", "Min Pressure"],
+    columns=["Temperature (12h)", "Max Wind", "Cloud Cover (12h)", "Pressure (12h)"],
 )
-st.subheader("Scaled Input Preview (First 5 Features)")
+st.subheader("Scaled Input Preview (Temperature, Wind, Cloud & Pressure)")
 st.dataframe(window_df, use_container_width=True)
 
 # ------------------------------------------------------------------
